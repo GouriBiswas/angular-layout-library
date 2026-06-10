@@ -1,0 +1,187 @@
+<div
+  class="fixed inset-y-0 left-0 z-[9999]
+         flex flex-col
+         bg-white dark:bg-[#004539]
+         border-r border-white/10
+         w-[12%] sm:w-[8%] md:w-[6%] lg:w-[5%]
+         transition-all duration-300"
+  [class.w-[23%]]="isExpanded"
+  [class.sm:w-[23%]]="isExpanded"
+  [class.md:w-[23%]]="isExpanded"
+  [class.lg:w-[23%]]="isExpanded"
+  (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()"
+>
+  <!-- Logo -->
+  <div class="flex items-center justify-center h-12 mt-3 mb-2 transition cursor-pointer">
+    <!-- Collapsed -->
+    <ng-container *ngIf="!isExpanded">
+      <div class="h-10 w-10 bg-white rounded flex items-center justify-center">
+        <img [src]="appLogo" class="h-6 w-6 object-contain" />
+      </div>
+    </ng-container>
+
+    <!-- Expanded -->
+    <ng-container *ngIf="isExpanded">
+      <img [src]="expandedLogo || appLogo" class="h-9 object-contain" />
+    </ng-container>
+  </div>
+
+  <div class="absolute top-[3.75rem] left-0 w-full h-px bg-white/15"></div>
+
+  <!-- Search (collapsed) -->
+  <div
+    *ngIf="!isExpanded"
+    class="mb-3 flex items-center justify-center h-12 w-full hover:bg-white/10 cursor-pointer transition"
+  >
+    <div class="flex items-center justify-center h-12 w-12 rounded-lg">
+      <img src="assets/app-shell/static/icons/search.svg" class="w-8 h-8" />
+    </div>
+  </div>
+
+  <!-- Search (expanded) -->
+  <div
+    *ngIf="isExpanded"
+    class="mx-3 mb-4 px-3 h-11 flex items-center bg-[#003f34] border border-white/10 rounded-lg flex-shrink-0"
+  >
+    <img src="assets/app-shell/static/icons/search.svg" class="w-8 h-8" />
+
+    <input
+      type="text"
+      placeholder="Search (Ctrl + G)"
+      class="ml-3 bg-transparent text-white text-sm outline-none w-full"
+      [(ngModel)]="searchTerm"
+      (focus)="onSearchFocus()"
+      (input)="onSearchChange($event.target.value)"
+    />
+
+    <button
+      *ngIf="isSearchActive"
+      class="ml-2 text-white/60 hover:text-white"
+      (click)="clearSearch()"
+    >
+      ✕
+    </button>
+  </div>
+
+  <!-- SEARCH RESULTS PANEL -->
+  <div *ngIf="isSearchActive" class="mx-3 mt-2 space-y-2 overflow-y-auto">
+    <!-- RECENTS -->
+    <div *ngIf="!searchTerm">
+      <div class="text-white/60 text-sm sm:text-xs mb-2">Recents</div>
+
+      <div
+        *ngFor="let r of recentSearches"
+        class="px-3 h-10 flex items-center justify-between text-white text-sm rounded-md bg-white/5 hover:bg-white/10 cursor-pointer transition"
+      >
+        <span (click)="addRecentSearch(r)">
+          {{ r }}
+        </span>
+
+        <button
+          class="text-white/50 hover:text-white text-xs"
+          (click)="removeRecentSearch(r); $event.stopPropagation()"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH RESULTS -->
+    <div *ngIf="searchTerm">
+      <div class="text-white/60 text-xs mb-2">Pages</div>
+
+      <div
+        *ngFor="let r of getSearchResults()"
+        class="px-3 h-10 flex items-center justify-between text-white text-sm rounded-md bg-white/5 hover:bg-white/10 cursor-pointer transition"
+        (click)="addRecentSearch(r.label)"
+      >
+        {{ r.label }}
+
+        <span
+          class="star"
+          [class.star-active]="isFavourite(r.id)"
+          (click)="toggleFavourite(r); $event.stopPropagation()"
+        >
+          ★
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <div
+    *ngIf="!isSearchActive"
+    class="flex flex-col flex-1 overflow-y-auto"
+    [class.items-center]="!isExpanded"
+    [class.px-2]="isExpanded"
+  >
+    <div *ngFor="let item of resolvedMenuItems" class="mb-2">
+      <!-- Header -->
+      <div
+        *ngIf="item.hasDropdown"
+        [class.grid]="isExpanded"
+        [class.grid-cols-[48px_1fr_20px]]="isExpanded"
+        [class.flex]="!isExpanded"
+        [class.justify-center]="!isExpanded"
+        class="items-center h-12 rounded-lg cursor-pointer hover:bg-white/10 transition"
+        (click)="toggleDropdown(item.id)"
+      >
+        <!-- Icon -->
+        <div class="flex items-center justify-center">
+          <img [src]="item.icon" class="w-8 h-8" />
+        </div>
+
+        <!-- Label -->
+        <span *ngIf="isExpanded" class="text-white text-sm sm:text-base truncate">
+          {{ item.label }}
+        </span>
+
+        <!-- Chevron -->
+        <svg
+          *ngIf="isExpanded"
+          class="w-5 h-5 text-white/70 justify-self-end transition-transform"
+          [class.rotate-180]="openDropdowns.has(item.id)"
+          viewBox="0 0 12 12"
+        >
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none" />
+        </svg>
+      </div>
+
+      <!-- Dropdown -->
+      <div
+        *ngIf="openDropdowns.has(item.id) && isExpanded"
+        class="mx-2 mt-2 space-y-1 dropdown-animate"
+      >
+        <div
+          *ngFor="let d of getDropdownItems(item)"
+          class="flex items-center justify-between px-4 h-10 text-white text-sm sm:text-base rounded-md bg-white/5 hover:bg-white/10 transition"
+          (click)="onNavigate(d)"
+        >
+          {{ d.label }}
+
+          <span
+            class="star"
+            [class.star-active]="isFavourite(d.id)"
+            (click)="toggleFavourite(d); $event.stopPropagation()"
+          >
+            ★
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPANY SECTION -->
+  <div
+    class="mt-auto border-t border-white/10 py-3 flex items-center transition cursor-pointer"
+    [class.justify-center]="!isExpanded"
+    [class.px-3]="isExpanded"
+  >
+    <img [src]="companyLogo" class="w-6 h-6" />
+
+    <span *ngIf="isExpanded" class="text-white text-sm sm:text-base font-medium truncate">
+      {{ companyName }}
+    </span>
+  </div>
+</div>

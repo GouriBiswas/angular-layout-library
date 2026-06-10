@@ -1,0 +1,60 @@
+<div
+  class="fixed bottom-0 z-50 bg-[var(--color-bg-app)] min-h-[3rem] pr-4 sm:pr-6 py-2 flex items-center gap-3 sm:gap-4 transition-all duration-300"
+  [ngClass]="
+    isExpanded
+      ? 'left-0 w-full'
+      : 'left-[5%] sm:left-[5%] md:left-[4%] lg:left-[5%] w-[95%] sm:w-[95%] md:w-[96%] lg:w-[95%]'
+  "
+>
+  <!-- Severity Icon -->
+  <div class="flex items-center justify-center shrink-0">
+    <!-- CRITICAL -->
+    <svg
+      *ngIf="config.severity === 'critical'"
+      class="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-severity-critical)]"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M12 3L1 21h22L12 3z" />
+      <rect x="11" y="9" width="2" height="6" rx="1" fill="var(--color-severity-icon-contrast)" />
+      <circle cx="12" cy="17" r="1" fill="var(--color-severity-icon-contrast)" />
+    </svg>
+
+    <!-- MINOR -->
+    <svg
+      *ngIf="config.severity === 'minor'"
+      class="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-severity-minor)]"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <rect x="11" y="7" width="2" height="7" fill="var(--color-severity-icon-contrast)" />
+      <rect x="11" y="16" width="2" height="2" fill="var(--color-severity-icon-contrast)" />
+    </svg>
+
+    <!-- INFO -->
+    <svg
+      *ngIf="config.severity === 'info'"
+      class="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-severity-info)]"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <rect x="11" y="10" width="2" height="6" fill="var(--color-severity-icon-contrast)" />
+      <rect x="11" y="7" width="2" height="2" fill="var(--color-severity-icon-contrast)" />
+    </svg>
+  </div>
+
+  <!-- Tips / Date -->
+  <div class="text-xs sm:text-sm text-[var(--color-footer-tips)] shrink-0">
+    {{ config.dateTime }}
+  </div>
+
+  <!-- Divider -->
+  <div class="h-8 w-px bg-[var(--color-footer-divider)]"></div>
+
+  <!-- Message -->
+  <div class="text-xs sm:text-sm text-[var(--color-footer-message)] truncate min-w-0">
+    {{ config.message }}
+  </div>
+</div>

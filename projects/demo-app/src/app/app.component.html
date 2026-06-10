@@ -1,0 +1,26 @@
+<lib-sidebar
+  [menuItems]="menuItems"
+  [appLogo]="appLogo"
+  [appName]="appName"
+  (navigate)="handleNavigation($event)"
+  [companyLogo]="'assets/icons/hitachi.svg'"
+  [expandedLogo]="expandedLogo"
+  [companyName]="'Hitachi Vantara'"
+  (expandChange)="sidebarExpanded = $event"
+></lib-sidebar>
+
+<lib-header
+  [isExpanded]="sidebarExpanded"
+  [notificationCount]="notificationCount"
+  (notificationClick)="handleNotificationClick()"
+  [profileDropdownItems]="profileDropdownItems"
+  (profileAction)="handleProfileAction($event)"
+></lib-header>
+
+<div
+  class="relative pt-[3.75rem] pb-[3rem] pl-[12%] sm:pl-[8%] md:pl-[6%] lg:pl-[4%] min-h-screen bg-[var(--color-bg-page)]"
+>
+  <router-outlet></router-outlet>
+</div>
+
+<lib-footer [isExpanded]="sidebarExpanded" [config]="footerConfig"> </lib-footer>
